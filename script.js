@@ -903,7 +903,7 @@ class OKXTicker:
                         data = json.loads(msg)
                         if 'data' in data:
                             d = data['data'][0]
-                            print(f"BTC: ${float(d['last']):,.0f} "
+                            print(f"BTC: \${float(d['last']):,.0f} "
                                   f"24h: {d['high24h']}/{d['low24h']} "
                                   f"Vol: {d['vol24h']}")
             except Exception as e:
