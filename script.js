@@ -512,36 +512,187 @@ function renderKnowledgeTree() {
 }
 
 // === TRADINGVIEW GUIDE ===
+const tvPracticeState = {};
 function renderTVGuide() {
-    const guides = [
-        { title:'🚀 快速上手', items:['注册免费账号','选择图表布局（建议双屏：1个裸K+1个指标）','熟悉工具栏：十字光标、测量工具、缩放','设置价格预警（突破关键位自动通知）','推荐快捷键：Alt+T(趋势线)、Alt+F(斐波那契)、Ctrl+I(指标)'] },
-        { title:'📐 核心指标配置', items:['EMA组合：9/21/50 EMA（多周期趋势确认）','MACD：(12,26,9) 默认即可','RSI：14周期，超买70/超卖30','布林带：20周期，标准差2.0','成交量：叠加到主图下方'] },
-        { title:'📝 Pine Script入门', items:[
-            '//@version=6 声明版本',
-            'indicator("My Strategy", overlay=true)',
-            'ema21 = ta.ema(close, 21)',
-            'ema50 = ta.ema(close, 50)',
-            'plot(ema21, color=color.blue)',
-            'plot(ema50, color=color.red)',
-            'bullish = ta.crossover(ema21, ema50)',
-            'bearish = ta.crossunder(ema21, ema50)',
-            'plotshape(bullish, style=shape.triangleup, color=color.green, location=location.belowbar)',
-            '策略条件生成 → alert()函数 → Webhook → OKX下单',
-        ] },
-        { title:'🔔 推荐预警设置', items:['BTC突破关键整数位（如突破100000）','RSI进入超买超卖区','MACD金叉死叉','成交量异常放大（>20日均量2倍）','布林带突破上轨/下轨'] },
+    const sections = [
+        {
+            title: '🚀 快速上手', icon: '🚀',
+            detail: 'TradingView 是全球最流行的图表分析平台，免费版已能满足90%的交易需求。注册账号后，所有图表配置自动云端同步。',
+            steps: [
+                { text: '注册免费账号', detail: '访问 tradingview.com → Sign Up → 推荐用Google账号登录。免费版支持3个技术指标、1个布局（多图表）、价格预警（最多1个）。专业用户考虑Pro/Pro+（多指标、多预警、更强回测）。' },
+                { text: '选择图表布局（建议双屏：1个裸K+1个指标）', detail: '顶部导航 → 图标按钮 → "Select layout" → 选择"2 charts"。左侧放纯K线图（裸K看价格行为），右侧叠加EMA+MACD（看趋势）。点击2个图表的"同步符号"图标，保持同一交易对BTCUSDT同步。' },
+                { text: '熟悉工具栏：十字光标、测量工具、缩放', detail: '左侧工具栏：十字光标（Alt+T自由移动查看精确数据）、测量工具（价格幅度/时间跨度）、趋势线（Alt+T切换）、文字标注。右键图表选"Settings"调整背景色、网格线、时区（建议上海 UTC+8）。' },
+                { text: '设置价格预警（突破关键位自动通知）', detail: '右键图表 → "Add Alert" → 设置触发条件（价格>=指定值/均线交叉/指标条件）→ 通知方式（弹窗/邮件/Webhook）。免费版1个预警。Pro版可设置Webhook推送到自己的服务器。', practice: 'priceAlert', instruction: '试试点击图表上的高价区域，创建一个价格预警' },
+                { text: '推荐快捷键：Alt+T(趋势线)、Alt+F(斐波那契)、Ctrl+I(指标)', detail: '记住5个核心快捷键：Alt+T=趋势线, Alt+F=斐波那契回撤, Ctrl+I=添加指标, Ctrl+S=截图保存, 鼠标滚轮=缩放。更多按?键查看全部快捷键。' }
+            ],
+            practiceTasks: [
+                { id:'tv-register', text:'访问 tradingview.com 并注册免费账号' },
+                { id:'tv-layout', text:'将图表布局切换为双屏（2 charts）' },
+                { id:'tv-tools', text:'用Alt+T画一条趋势线，标注关键支撑位' },
+                { id:'tv-alert', text:'设置一个BTC价格突破$100,000的预警' }
+            ]
+        },
+        {
+            title: '📐 核心指标配置', icon: '📐',
+            detail: '指标不是越多越好。3-5个互补指标 > 10个混乱指标。以下配置经过实盘验证，适合BTC中长线交易。',
+            steps: [
+                { text: 'EMA组合：9/21/50 EMA（多周期趋势确认）', detail: '添加方法：Ctrl+I → 搜索"Exponential Moving Average" → 设置Length为9/21/50。在"Style"中分别为3条EMA设置不同颜色（9=金色, 21=蓝色, 50=红色）。EMA9上穿EMA50=短期上升趋势确立；价格在EMA50上方=属于多头市场。', practice: 'addEma', instruction: '试试点右下方的"+"按钮，选择EMA指标添加EMA21' },
+                { text: 'MACD：(12,26,9) 默认即可', detail: 'Ctrl+I → 搜索MACD → 选择独立窗格（Pane Below）。观察：MACD线（蓝线）上穿信号线（橙线）= 金叉买入；MACD线回到零轴上方 = 多头确立；价格新高但MACD未新高 = 顶背离（减仓信号）。' },
+                { text: 'RSI：14周期，超买70/超卖30', detail: 'Ctrl+I → 搜索RSI → 独立窗格。RSI<30超卖（可能反弹），RSI>70超买（可能回调）。但强趋势中RSI可长时间维持超买/超卖。RSI背离（价格新高RSI未新高）是更可靠的信号。BTC最佳参数14。', practice: 'checkRsi', instruction: '试试把鼠标移到RSI线上看数据面板显示的数值' },
+                { text: '布林带：20周期，标准差2.0', detail: 'Ctrl+I → 搜索"Bollinger Bands" → 叠加到主图。上轨=压力位，下轨=支撑位。带宽收缩=即将变盘（Bollinger Squeeze），带宽扩张=趋势启动。价格突破上轨+带宽扩张=强势突破买入。' },
+                { text: '成交量：叠加到主图下方', detail: 'Ctrl+I → 搜索"Volume" → 独立窗格。成交量确认趋势：上涨放量=健康，上涨缩量=可疑，下跌放量=恐慌。关键观察：量价背离、放量突破、缩量回调。' }
+            ],
+            practiceTasks: [
+                { id:'tv-indicator', text:'在图表上添加至少3个指标（EMA/MACD/RSI）' },
+                { id:'tv-macd-cross', text:'找到最近一次MACD金叉位置并标注' },
+                { id:'tv-rsi-obs', text:'观察当前RSI值，判断处于超买/超卖/中性' }
+            ]
+        },
+        {
+            title: '📝 Pine Script 入门', icon: '📝',
+            detail: 'Pine Script 是 TradingView 内置的脚本语言，语法类似Python。你可以用它创建自定义指标、策略（可回测）和预警。所有脚本运行在TradingView云端。',
+            steps: [
+                { text: '创建第一个脚本', detail: '底部"Pine Editor"标签 → 点击"Open" → "New indicator"。默认模板已包含//@version=6声明和indicator()函数。', practice: 'openEditor', instruction: '点底部Pine Editor标签，打开代码编辑器' },
+                { text: '基础语法学习', detail: '//@version=6 声明版本号（最新为v6）。indicator("脚本名", overlay=true) 声明指标并设置叠加在主图上。ta.ema()调用技术指标，plot()绘制线条，ta.crossover()检测金叉。' },
+                { text: '编写EMA交叉策略', detail: '下面是一个完整的EMA交叉策略示例。点击"Add to chart"添加到图表，绿色的三角标记就是买入信号。修改参数可以优化回测结果。', practice: 'emaCrossCode', instruction: '复制下面的代码到Pine Editor，点"Add to chart"看看信号' },
+                { text: '从策略到自动下单', detail: 'Pine Script的alert()函数可以触发Webhook。策略逻辑：crossover(ema21, ema50) → alert("buy") → Webhook POST → Python Flask → OKX API自动下单。这是从研究到实盘的关键链路！' }
+            ],
+            practiceTasks: [
+                { id:'tv-pine-open', text:'打开Pine Editor并创建一个新的Indicator' },
+                { id:'tv-pine-ema', text:'复制EMA交叉代码到编辑器并添加到图表' },
+                { id:'tv-pine-alert', text:'在策略中创建一个alert，配置触发条件' }
+            ],
+            pineCode: `//@version=6
+indicator("EMA Cross Strategy", overlay=true)
+
+// 计算指数移动平均线
+ema21 = ta.ema(close, 21)
+ema50 = ta.ema(close, 50)
+
+// 绘制均线
+plot(ema21, "EMA 21", color=color.blue, linewidth=2)
+plot(ema50, "EMA 50", color=color.red, linewidth=2)
+
+// 生成信号
+bullish = ta.crossover(ema21, ema50)  // 金叉
+bearish = ta.crossunder(ema21, ema50) // 死叉
+
+// 在图表上标记信号
+plotshape(bullish, "买入", style=shape.triangleup, 
+    color=color.green, location=location.belowbar, size=size.small)
+plotshape(bearish, "卖出", style=shape.triangledown, 
+    color=color.red, location=location.abovebar, size=size.small)
+
+// 创建预警（需要连接Webhook）
+if bullish
+    alert("EMA金叉！建议买入", alert.freq_once_per_bar)
+if bearish
+    alert("EMA死叉！建议卖出", alert.freq_once_per_bar)`
+        },
+        {
+            title: '🔔 推荐预警设置', icon: '🔔',
+            detail: '预警是你不在屏幕前时最重要的工具。以下预警覆盖了90%的高价值信号。设置后在TradingView App端也能收到推送。',
+            steps: [
+                { text: 'BTC突破关键整数位', detail: '设置条件：BTC >= 100000, BTC >= 150000...每5万一个整数关口。整数位往往是心理阻力，突破后可能加速上行。同样向下设置整数支撑预警（BTC <= 90000等）。' },
+                { text: 'RSI超买超卖预警', detail: '条件：RSI(14) < 30（超卖可能反弹）或 RSI(14) > 75（超买可能回调）。注意强趋势中RSI可维持极端值数天甚至数周，RSI预警需要结合趋势判断。' },
+                { text: 'MACD金叉死叉预警', detail: '条件：MACD线向上穿越信号线（金叉）或向下穿越（死叉）。注意日线级别的MACD金叉/死叉信号比1小时级别可靠得多。低时间框架的MACD交叉噪音很大。' },
+                { text: '成交量异常预警', detail: '条件：当前K线成交量 > SMA(成交量, 20) × 2。异常放大通常是机构行为的前兆——要么是吸筹（放量阳线），要么是出货（放量阴线）。结合K线形态判断方向。' },
+                { text: '布林带突破预警', detail: '条件：收盘价 > 布林带上轨(20,2) 或 < 下轨。带宽扩张配合突破=趋势启动信号。带宽收缩时不要用此预警。' }
+            ],
+            practiceTasks: [
+                { id:'tv-alert-create', text:'创建一个邮件/SMS预警，条件为BTC突破整数关口' },
+                { id:'tv-alert-webhook', text:'了解Webhook预警格式，尝试配置一个测试URL' }
+            ]
+        }
     ];
-    document.getElementById('tvGuide').innerHTML = guides.map(g => `
-        <div class="tv-section">
-            <h4>${g.title}</h4>
-            ${g.items.map(i => i.includes('//') ? `<div class="tv-code">${i}</div>` : `<p>• ${i}</p>`).join('')}
-        </div>
-    `).join('');
+
+    // Load practice state
+    if (Object.keys(tvPracticeState).length === 0) {
+        try { Object.assign(tvPracticeState, JSON.parse(localStorage.getItem('tv-practice') || '{}')); } catch(e) {}
+    }
+
+    document.getElementById('tvGuide').innerHTML = sections.map((sec, si) => {
+        const total = sec.practiceTasks.length;
+        const done = sec.practiceTasks.filter(t => tvPracticeState[t.id]).length;
+        return `<div class="tv-section" data-sid="${si}">
+            <h4 onclick="this.parentElement.classList.toggle('open')">
+                ${sec.icon} ${sec.title}
+                <span style="font-size:0.75rem;color:#999;font-weight:400;">${done}/${total} 练习完成</span>
+            </h4>
+            <div class="tv-section-body">
+                <p style="margin-bottom:0.5rem;">${sec.detail}</p>
+                ${sec.steps.map((st, sti) => `
+                    <div style="margin-bottom:0.5rem;padding-left:0.5rem;border-left:2px solid var(--primary-light);">
+                        <strong>${sti+1}. ${st.text}</strong><br>
+                        <span style="color:var(--text-secondary);font-size:0.82em;">${st.detail}</span>
+                        ${st.practice ? `<div class="tv-practice">
+                            <div class="tv-practice-title">🖐 动手试试</div>
+                            <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:0.3rem;">${st.instruction}</div>
+                            <button onclick="markTVPractice('${st.practice}', this)" style="padding:4px 12px;border-radius:6px;border:1px solid var(--primary);background:white;color:var(--primary);cursor:pointer;font-size:0.78rem;">
+                                ✅ 我完成了这个操作
+                            </button>
+                            <span class="tv-practice-result" style="display:none;color:var(--green);font-size:0.78rem;margin-left:0.5rem;">✓ 完成!</span>
+                        </div>` : ''}
+                    </div>
+                `).join('')}
+                ${sec.pineCode ? `<div class="tv-code" style="margin:0.5rem 0;">${sec.pineCode.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>` : ''}
+                ${sec.practiceTasks.length ? `<div class="tv-practice" style="margin-top:0.75rem;">
+                    <div class="tv-practice-title">📋 本章节练习清单</div>
+                    ${sec.practiceTasks.map(t => {
+                        const isDone = tvPracticeState[t.id];
+                        return `<div class="tv-practice-task${isDone?' done':''}" onclick="toggleTVPractice('${t.id}', this)" data-tid="${t.id}">
+                            <div class="task-check">${isDone?'✓':''}</div>
+                            <span class="task-label">${t.text}</span>
+                            ${isDone ? '<span class="book-read-badge read">已完成</span>' : ''}
+                        </div>`;
+                    }).join('')}
+                </div>` : ''}
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function toggleTVPractice(id, el) {
+    tvPracticeState[id] = !tvPracticeState[id];
+    localStorage.setItem('tv-practice', JSON.stringify(tvPracticeState));
+    const isDone = tvPracticeState[id];
+    el.classList.toggle('done', isDone);
+    el.querySelector('.task-check').textContent = isDone ? '✓' : '';
+    const badge = el.querySelector('.book-read-badge');
+    if (isDone) {
+        if (!badge) { const b = document.createElement('span'); b.className='book-read-badge read'; b.textContent='已完成'; el.appendChild(b); }
+    } else {
+        if (badge) badge.remove();
+    }
+    // Auto-expand parent section
+    const section = el.closest('.tv-section');
+    if (section && isDone) section.classList.add('open');
+}
+
+function markTVPractice(id, btn) {
+    const result = btn.nextElementSibling;
+    btn.disabled = true;
+    btn.textContent = '✓ 已记录';
+    btn.style.background = 'var(--green)';
+    btn.style.color = 'white';
+    btn.style.borderColor = 'var(--green)';
+    result.style.display = 'inline';
+    // Also check the matching practice task
+    const tasks = document.querySelectorAll(`.tv-practice-task[data-tid]`);
+    tasks.forEach(t => {
+        if (t.dataset.tid.includes(id) && !t.classList.contains('done')) {
+            toggleTVPractice(t.dataset.tid, t);
+        }
+    });
 }
 
 let tvLoaded = false;
 function initTV() {
     if (tvLoaded) return;
     tvLoaded = true;
+    const container = document.getElementById('tv_chart');
+    if (!container) return;
+    container.innerHTML = '';
     const script = document.createElement('script');
     script.src = 'https://s3.tradingview.com/tv.js';
     script.onload = () => {
@@ -562,23 +713,91 @@ function initTV() {
             "details": true,
         });
     };
-    document.getElementById('tv_chart').appendChild(script);
+    container.appendChild(script);
 }
 
 // === LLM COMPARISON ===
 const llmModels = [
-    { name:'GPT-4o', company:'OpenAI', reason:'综合最强', code:95, analysis:95, strategy:90, speed:85, cn:90, api:'REST / Assistants', cost:'$$$', recommend:'⭐⭐⭐⭐⭐' },
-    { name:'Claude 4 Opus', company:'Anthropic', reason:'深度分析', code:92, analysis:96, strategy:93, speed:82, cn:88, api:'REST / Messages', cost:'$$$', recommend:'⭐⭐⭐⭐⭐' },
-    { name:'Gemini 2.5 Pro', company:'Google', reason:'多模态强', code:90, analysis:90, strategy:85, speed:92, cn:85, api:'REST / Google AI', cost:'$$', recommend:'⭐⭐⭐⭐' },
-    { name:'DeepSeek-V3', company:'深度求索', reason:'性价比之王', code:88, analysis:88, strategy:85, speed:90, cn:98, api:'REST / 国内友好', cost:'$', recommend:'⭐⭐⭐⭐⭐' },
-    { name:'Qwen-Max', company:'阿里通义', reason:'中文最强', code:85, analysis:86, strategy:82, speed:88, cn:99, api:'DashScope / 百炼', cost:'$', recommend:'⭐⭐⭐⭐' },
-    { name:'Grok-3', company:'xAI', reason:'实时数据', code:82, analysis:88, strategy:80, speed:86, cn:75, api:'REST (limited)', cost:'$$', recommend:'⭐⭐⭐' },
-    { name:'Llama 4', company:'Meta', reason:'开源可部署', code:80, analysis:80, strategy:78, speed:78, cn:70, api:'自部署/Replicate', cost:'$', recommend:'⭐⭐⭐' },
-    { name:'GLM-4', company:'智谱AI', reason:'国内合规', code:82, analysis:82, strategy:78, speed:85, cn:97, api:'智谱AI开放平台', cost:'$', recommend:'⭐⭐⭐⭐' },
+    { name:'GPT-4o', company:'OpenAI', reason:'综合最强', code:95, analysis:95, strategy:90, speed:85, cn:90, api:'REST / Assistants', cost:'$$$', recommend:'⭐⭐⭐⭐⭐', color:'#7c3aed',
+        strengths: ['最强代码生成能力，Pine Script/Python策略编写几乎零出错','多模态支持：读图表、识别K线形态、分析订单簿截图','Assistants API可搭建持久化交易助手，包含工具调用和文件检索','生态最丰富：海量插件、工具链、社区支持'],
+        weaknesses: ['成本高昂，高频调用API月费可达数千元','国内需翻墙使用','中文处理不如国产模型自然','对实时数据理解依赖于search功能'],
+        promptExample: `你是一位资深加密货币交易分析师。请分析当前的BTC/USDT走势：
+1. 价格在EMA21和EMA50之间震荡，MACD即将金叉
+2. RSI=48处于中性区，但呈上升趋势
+3. 成交量略有放大，布林带开始收窄
+
+基于以上信号，给出你的交易建议（方向/入场/止损/止盈/概率评估）。`,
+        bestFor: '复杂策略开发、多模态图表分析、API自动化交易系统'
+    },
+    { name:'Claude 4 Opus', company:'Anthropic', reason:'深度分析', code:92, analysis:96, strategy:93, speed:82, cn:88, api:'REST / Messages', cost:'$$$', recommend:'⭐⭐⭐⭐⭐', color:'#06b6d4',
+        strengths: ['分析深度最强：能从多个维度层层递进分析市场','擅长识别复杂模式和长文本（如研报、白皮书全文分析）','代码理解能力出色，能审计和优化已有交易策略','安全对齐好，不会给出危险建议'],
+        weaknesses: ['代码生成速度较慢','国内需翻墙','不支持多模态（不能直接看图）','价格与GPT-4o同级别'],
+        promptExample: `请分析以下BTC链上数据，判断当前市场阶段：
+- 交易所BTC余额：持续下降，近30天减少5.2万枚
+- MVRV比率：2.3，低于历史牛市顶部水平
+- 长期持有者持仓占比：78%，处于上升趋势
+- 矿工持仓：近14天净增持
+
+请从积累/牛市/分配/熊市四个阶段判断当前市场处于哪个阶段，并给出证据链。`,
+        bestFor: '研究报告撰写、复杂策略逻辑审查、宏观市场分析'
+    },
+    { name:'DeepSeek-V3', company:'深度求索', reason:'性价比之王', code:88, analysis:88, strategy:85, speed:90, cn:98, api:'REST / 国内友好', cost:'$', recommend:'⭐⭐⭐⭐⭐', color:'#10b981',
+        strengths: ['极低API价格（约GPT-4o的1/20），适合高频批量调用','国内直接访问，无需翻墙','中文能力顶尖，技术术语翻译和解释精准','开源，可在本地服务器部署，数据安全有保障'],
+        weaknesses: ['复杂多步骤推理弱于GPT-4o和Claude','生态插件和工具链不如OpenAI丰富','国际市场认知和数据可能不如美国模型','对非常新的加密协议可能缺乏了解'],
+        promptExample: `请帮我用Python写一个基于OKX API的简单BTC网格交易策略：
+- 在90000-110000之间设置10个等距网格
+- 每个网格买入0.01 BTC
+- 价格每波动到下一个网格，自动挂限价单
+- 包含完整错误处理和日志记录`,
+        bestFor: '日常批量分析、中文内容创作、API高频率低成本调用、本地化部署'
+    },
+    { name:'Qwen-Max', company:'阿里通义', reason:'中文最强', code:85, analysis:86, strategy:82, speed:88, cn:99, api:'DashScope / 百炼', cost:'$', recommend:'⭐⭐⭐⭐', color:'#f59e0b',
+        strengths: ['中文理解无出其右：对政策文件/国内研报理解精准','阿里云生态集成：可在阿里云一键部署','DashScope API稳定可靠，有免费额度','多模态能力支持图表分析'],
+        weaknesses: ['代码能力不如OpenAI/Claude','国际市场分析偏弱','策略创意性有限','对英文内容的翻译和分析有时不够精准'],
+        promptExample: `请分析中国监管政策对加密货币市场的影响：
+1. 香港合规牌照的进展和意义
+2. 大陆用户通过离岸账户交易的现状
+3. 数字人民币与加密货币的关系
+4. 未来政策走向预判`,
+        bestFor: '中文深度分析、国内政策解读、阿里云生态集成'
+    },
+    { name:'Gemini 2.5 Pro', company:'Google', reason:'多模态强', code:90, analysis:90, strategy:85, speed:92, cn:85, api:'REST / Google AI', cost:'$$', recommend:'⭐⭐⭐⭐', color:'#ef4444',
+        strengths: ['原生多模态：图表+文字+数据同步分析','极长的上下文窗口（100万tokens）','Google搜索集成：实时获取最新市场信息','推理速度快，适合实时交易辅助'],
+        weaknesses: ['国内访问限制','中文表达有时不够地道','API生态不如OpenAI成熟','对加密货币的专门训练可能不如其他模型'],
+        promptExample: `分析这张BTC日线图：
+- 识别K线形态和关键支撑阻力位
+- 评估EMA排列和MACD状态
+- 给出未来3天的价格区间预测
+- 标注潜在的入场和出场点位`,
+        bestFor: '图表分析、长文档/研报分析、实时信息获取'
+    },
+    { name:'GLM-4', company:'智谱AI', reason:'国内合规', code:82, analysis:82, strategy:78, speed:85, cn:97, api:'智谱AI开放平台', cost:'$', recommend:'⭐⭐⭐⭐', color:'#8b5cf6',
+        strengths: ['国内合法合规，企业级使用无障碍','中文能力出色，技术文档理解好','智谱AI开放平台稳定，有免费额度','支持多轮对话和工具调用'],
+        weaknesses: ['代码和逻辑推理稍弱','国际市场知识有限','生态和社区不如国际头部模型','策略生成的创新性有限'],
+        promptExample: `请用通俗易懂的中文向新手解释：
+1. 什么是加密货币永续合约的资金费率
+2. 资金费率如何影响交易决策
+3. 举个实际例子说明正费率和负费率的情况`,
+        bestFor: '国内合规环境使用、中文教程和文档撰写、企业级集成'
+    },
+    { name:'Grok-3', company:'xAI', reason:'实时数据', code:82, analysis:88, strategy:80, speed:86, cn:75, api:'REST (limited)', cost:'$$', recommend:'⭐⭐⭐', color:'#ec4899',
+        strengths: ['实时X/Twitter数据接入，加密货币讨论热度可实时分析','回答风格直接，不绕弯','对新兴话题和meme币敏感度高'],
+        weaknesses: ['API不成熟，稳定性差','中文能力较弱','代码生成能力一般','获取渠道有限'],
+        promptExample: `分析目前Twitter上关于BTC的情绪：
+- 主流KOL的观点是什么
+- 散户情绪偏向乐观还是悲观
+- 有没有值得关注的催化剂事件`,
+        bestFor: '社交媒体情绪分析、实时热点追踪、meme币热度监控'
+    },
+    { name:'Llama 4', company:'Meta', reason:'开源可部署', code:80, analysis:80, strategy:78, speed:78, cn:70, api:'自部署/Replicate', cost:'$', recommend:'⭐⭐⭐', color:'#84cc16',
+        strengths: ['完全开源，可在本地服务器部署','数据隐私安全，不依赖第三方API','可通过微调定制交易模型','完全免费（仅需算力成本）'],
+        weaknesses: ['基础能力弱于商业模型','中文理解较差','需要自建硬件（GPU服务器）','维护和部署技术门槛高'],
+        bestFor: '本地私有化部署、敏感策略保密开发、定制化微调'
+    }
 ];
 
 function renderLLMComparison() {
-    const headers = ['模型','公司','优势','代码能力','分析能力','策略生成','速度','中文','API方式','成本','推荐'];
+    const headers = ['模型','公司','优势','代码','分析','策略','速度','中文','API','成本','推荐'];
     const keys = ['name','company','reason','code','analysis','strategy','speed','cn','api','cost','recommend'];
     const html = `<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${
         llmModels.map(m => `<tr>${keys.map(k => {
@@ -591,6 +810,39 @@ function renderLLMComparison() {
     document.getElementById('llmComparison').innerHTML = html;
 }
 
+function renderLLMDetailCards() {
+    const colors = ['#7c3aed','#06b6d4','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#84cc16'];
+    document.getElementById('llmDetailCards').innerHTML = `
+        <div class="card" style="margin-top:0;"><div class="card-header"><h2>🔍 各模型详细分析与使用指南</h2></div></div>
+        <div class="llm-detail-grid">
+            ${llmModels.map((m,i) => `
+                <div class="llm-detail-card">
+                    <div class="llm-detail-header" style="background:${colors[i]};">
+                        ${m.name} <span style="font-weight:400;font-size:0.8rem;">${m.company}</span>
+                    </div>
+                    <div class="llm-detail-body">
+                        <div style="margin-bottom:0.5rem;"><strong>推荐分：</strong>${m.recommend} | <strong>成本：</strong>${m.cost}</div>
+                        <div class="kt-body-label">💪 优势</div>
+                        <div>${m.strengths.map(s=>`<span class="llm-tag strength">${s}</span>`).join('')}</div>
+                        <div class="kt-body-label" style="margin-top:0.5rem;">⚠️ 不足</div>
+                        <div>${m.weaknesses.map(s=>`<span class="llm-tag weakness">${s}</span>`).join('')}</div>
+                        <div class="kt-body-label" style="margin-top:0.5rem;">💬 Prompt示例</div>
+                        <div class="llm-prompt-example">${m.promptExample.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+                        <div class="kt-body-highlight" style="margin-top:0.5rem;">🎯 最佳用途：${m.bestFor}</div>
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+        <div class="card" style="margin-top:1rem;">
+            <div class="card-header"><h2>💡 推荐组合策略</h2></div>
+            <div style="line-height:1.8;font-size:0.85rem;">
+                <p><strong>🅰️ 预算充足方案：</strong>GPT-4o（代码+图表分析）+ Claude（深度研究报告）+ DeepSeek-V3（日常批量问答）</p>
+                <p><strong>🅱️ 性价比方案：</strong>DeepSeek-V3（主力分析）+ Qwen-Max（中文深度）+ Gemini（图表识别）</p>
+                <p><strong>🅲️ 本地部署方案：</strong>Llama 4（自部署基础模型）+ DeepSeek-V3（API补充）+ GLM-4（合规场景）</p>
+            </div>
+        </div>`;
+}
+
 function renderLLMCharts() {
     const ctx = document.getElementById('llmRadar');
     if (!ctx || ctx._rendered) return;
@@ -599,11 +851,11 @@ function renderLLMCharts() {
         type: 'radar',
         data: {
             labels: ['代码能力','分析能力','策略生成','响应速度','中文能力'],
-            datasets: llmModels.slice(0,5).map((m,i) => ({
+            datasets: llmModels.slice(0,6).map((m,i) => ({
                 label: m.name,
                 data: [m.code, m.analysis, m.strategy, m.speed, m.cn],
-                borderColor: ['#7c3aed','#06b6d4','#10b981','#f59e0b','#ef4444'][i],
-                backgroundColor: ['rgba(124,58,237,0.1)','rgba(6,182,212,0.1)','rgba(16,185,129,0.1)','rgba(245,158,11,0.1)','rgba(239,68,68,0.1)'][i],
+                borderColor: ['#7c3aed','#06b6d4','#10b981','#f59e0b','#ef4444','#8b5cf6'][i],
+                backgroundColor: ['rgba(124,58,237,0.08)','rgba(6,182,212,0.08)','rgba(16,185,129,0.08)','rgba(245,158,11,0.08)','rgba(239,68,68,0.08)','rgba(139,92,246,0.08)'][i],
                 borderWidth: 2,
             }))
         },
@@ -619,129 +871,456 @@ function renderLLMCharts() {
 // === OKX GUIDE ===
 function renderOKXGuide() {
     const steps = [
-        { num:'1', title:'创建API密钥', desc:'OKX官网 → 账户 → API → 创建V5 API Key。权限选择：交易(读写)、读取。务必绑定IP白名单（生产环境强制）。', code:null },
-        { num:'2', title:'安装Python环境', desc:'Python 3.10+ 推荐使用虚拟环境', code:'pip install python-okx ccxt websocket-client pandas numpy' },
-        { num:'3', title:'连接OKX获取行情', desc:'使用WebSocket实时获取BTC/USDT行情', code:`import asyncio, websockets, json
-async def subscribe():
-    async with websockets.connect('wss://ws.okx.com:8443/ws/v5/public') as ws:
-        await ws.send(json.dumps({"op":"subscribe","args":[{"channel":"tickers","instId":"BTC-USDT"}]}))
-        while True:
-            data = json.loads(await ws.recv())
-            if 'data' in data:
-                last = data['data'][0]['last']
-                print(f"BTC Price: {last}")
-asyncio.run(subscribe())` },
-        { num:'4', title:'下单 — 市价单', desc:'最简单快速的下单方式', code:`from okx import Market, Trade, Account
-import okx.Account as Account
-api_key = "YOUR_API_KEY"
-secret_key = "YOUR_SECRET_KEY"
-passphrase = "YOUR_PASSPHRASE"
+        { num:'1', title:'创建API密钥', desc:'OKX官网 → 账户 → API → 创建V5 API Key。权限选择：交易(读写)、读取。务必绑定IP白名单（生产环境强制）。生产环境下务必使用子账户API（资金隔离），不要用主账户。', code:null, check:['创建API Key','绑定IP白名单','设置仅读取+交易权限','使用子账户隔离资金'] },
+        { num:'2', title:'安装Python环境', desc:'Python 3.10+ 推荐使用虚拟环境隔离依赖。python-okx是官方SDK最简单，ccxt适合多交易所统一接口。', code:`# 创建虚拟环境
+python -m venv trading_env
+# 激活（Windows）
+trading_env\\Scripts\\activate
+# 安装依赖
+pip install python-okx ccxt websocket-client pandas numpy python-dotenv`, check:['安装Python 3.10+','创建虚拟环境','安装核心依赖包','验证引入成功'] },
+        { num:'3', title:'连接OKX获取行情（含错误处理）', desc:'WebSocket实时获取BTC/USDT行情。加入了重连、心跳、错误处理——生产级代码。', code:`import asyncio, websockets, json, time
 
-# 市价买入 0.01 BTC
-tradeAPI = Trade.TradeAPI(api_key, secret_key, passphrase, False, '0')
-result = tradeAPI.place_order(
-    instId="BTC-USDT",
-    tdMode="cash",      # 现货= cash, 合约= cross/isolated
-    side="buy",          # buy/sell
-    ordType="market",    # market/limit
-    sz="0.01"            # 数量
-)
-print(result)` },
-        { num:'5', title:'限价单 + 止盈止损', desc:'专业交易的核心', code:`# 限价买入
-result = tradeAPI.place_order(
+class OKXTicker:
+    def __init__(self, instId="BTC-USDT"):
+        self.instId = instId
+        self.ws = None
+        self.running = True
+
+    async def connect(self):
+        while self.running:
+            try:
+                async with websockets.connect(
+                    'wss://ws.okx.com:8443/ws/v5/public',
+                    ping_interval=20, ping_timeout=10
+                ) as ws:
+                    self.ws = ws
+                    await ws.send(json.dumps({
+                        "op":"subscribe",
+                        "args":[{"channel":"tickers","instId":self.instId}]
+                    }))
+                    print(f"已连接 {self.instId}")
+                    async for msg in ws:
+                        data = json.loads(msg)
+                        if 'data' in data:
+                            d = data['data'][0]
+                            print(f"BTC: ${float(d['last']):,.0f} "
+                                  f"24h: {d['high24h']}/{d['low24h']} "
+                                  f"Vol: {d['vol24h']}")
+            except Exception as e:
+                print(f"连接中断: {e}, 5秒后重连...")
+                await asyncio.sleep(5)
+
+    async def stop(self):
+        self.running = False
+        if self.ws: await self.ws.close()
+
+asyncio.run(OKXTicker().connect())`, check:['运行代码看到实时行情打印','确认WebSocket重连机制','理解心跳和异常处理'] },
+        { num:'4', title:'下单 — 安全地市价买卖', desc:'通过环境变量管理密钥（不要硬编码！），包含下单前余额检查。', code:`import os
+from dotenv import load_dotenv
+from okx import Trade, Account as OkxAccount
+
+load_dotenv()  # 从.env文件加载密钥
+
+class OKXTrader:
+    def __init__(self):
+        self.trade = Trade.TradeAPI(
+            os.getenv("OKX_API_KEY"),
+            os.getenv("OKX_SECRET_KEY"),
+            os.getenv("OKX_PASSPHRASE"),
+            flag="0"  # 0=实盘, 1=模拟盘
+        )
+        self.account = OkxAccount.AccountAPI(
+            os.getenv("OKX_API_KEY"),
+            os.getenv("OKX_SECRET_KEY"),
+            os.getenv("OKX_PASSPHRASE"),
+            flag="0"
+        )
+
+    def get_usdt_balance(self):
+        bal = self.account.get_account_balance()
+        return float(bal['data'][0]['details'][4]['availBal'])
+
+    def market_buy(self, instId="BTC-USDT", amount=0.001):
+        usdt = self.get_usdt_balance()
+        price = 100000  # 预估价格做校验
+        if usdt < amount * price * 1.01:
+            raise ValueError(f"余额不足: {usdt} USDT")
+        result = self.trade.place_order(
+            instId=instId, tdMode="cash",
+            side="buy", ordType="market", sz=str(amount)
+        )
+        print(f"买入成功: {result}")
+        return result
+
+trader = OKXTrader()
+trader.market_buy("BTC-USDT", 0.001)`, check:['创建.env文件存储密钥','确认balance检查逻辑','先跑模拟盘验证（flag="1"）'] },
+        { num:'5', title:'限价单 + 止盈止损 + 追踪止损', desc:'专业交易的核心三件套。限价单控制成本，止盈止损控制风险，追踪止损保护利润。', code:`# 限价买入
+result = self.trade.place_order(
     instId="BTC-USDT", tdMode="cash",
     side="buy", ordType="limit",
-    sz="0.01", px="95000"  # 限价
+    sz="0.01", px="95000"
 )
 
-# 止盈止损单
-result = tradeAPI.place_algo_order(
+# 止盈止损（OCO订单：一方成交另一方自动取消）
+result = self.trade.place_algo_order(
     instId="BTC-USDT", tdMode="cash",
     side="sell", ordType="conditional",
     sz="0.01",
-    tpTriggerPx="105000", tpOrdPx="105000",  # 止盈
-    slTriggerPx="90000", slOrdPx="90000"     # 止损
-)` },
-        { num:'6', title:'仓位查询与风控', desc:'实时监控持仓和风险', code:`accountAPI = Account.AccountAPI(api_key, secret_key, passphrase, False, '0')
-# 查看余额
-balance = accountAPI.get_account_balance()
-# 查看持仓
-positions = accountAPI.get_positions()
+    tpTriggerPx="105000", tpOrdPx="104500",
+    slTriggerPx="90000",  slOrdPx="89500"
+)
 
-# 风控检查
-max_loss_pct = 0.02  # 最大亏损 2%
-current_pnl = float(positions['data'][0]['upl'])
-if abs(current_pnl) / equity > max_loss_pct:
-    tradeAPI.close_positions("BTC-USDT", mgnMode="cross")` },
-        { num:'7', title:'TradingView → OKX 自动下单', desc:'Pine Script alert → Webhook → Python → OKX', code:`# Flask webhook接收TradingView alert
-from flask import Flask, request
+# 追踪止损（价格下跌达到回调比例自动止损）
+result = self.trade.place_algo_order(
+    instId="BTC-USDT", tdMode="cross",
+    side="sell", ordType="move_order_stop",
+    sz="0.01",
+    callbackPct="0.02",  # 从高点回撤2%触发
+    slTriggerPx="88500"   # 初始止损
+)
+
+# 注意：止盈止损和追踪止损只能选一种算法订单类型`, check:['理解限价单参数含义','区分止盈止损和追踪止损','测试OCO互斥逻辑'] },
+        { num:'6', title:'仓位查询与风控系统', desc:'实时监控所有仓位，设定最大亏损阈值，触发时自动平仓。生产级风控必备。', code:`class RiskManager:
+    def __init__(self, max_loss_pct=0.02, max_daily_loss=500):
+        self.max_loss_pct = max_loss_pct
+        self.max_daily_loss = max_daily_loss
+        self.daily_pnl = 0
+
+    def check_risk(self, account, trade):
+        positions = account.get_positions()
+        if not positions['data']: return True
+
+        for pos in positions['data']:
+            pnl = float(pos.get('upl', 0))
+            margin = float(pos.get('margin', 1))
+            loss_ratio = abs(pnl) / margin
+
+            # 规则1: 单笔亏损超过阈值
+            if float(pnl) < -self.max_daily_loss:
+                print(f"⚠️ 单笔亏损超限! 平仓 {pos['instId']}")
+                trade.close_positions(pos['instId'], mgnMode="cross")
+                return False
+
+            # 规则2: 回撤超过保证金百分比
+            if pnl < 0 and loss_ratio > self.max_loss_pct:
+                print(f"⚠️ 回撤超限! 平仓 {pos['instId']}")
+                trade.close_positions(pos['instId'], mgnMode="cross")
+                return False
+
+        return True
+
+rm = RiskManager(max_loss_pct=0.02, max_daily_loss=500)
+rm.check_risk(account, trade)  # 每个tick都调用一次`, check:['理解两个风控规则','设定合理的max_loss参数','实现定时调用check_risk'] },
+        { num:'7', title:'TradingView → OKX 全自动下单', desc:'完整的自动化闭环：TradingView策略生成信号→Webhook→Flask接收→OKX下单。部署到服务器的完整方案。', code:`# server.py — 部署到VPS/云服务器
+from flask import Flask, request, jsonify
+from okx import Trade
+import os, hmac, hashlib, time
+
 app = Flask(__name__)
+trader = Trade.TradeAPI(
+    os.getenv("OKX_KEY"), os.getenv("OKX_SECRET"),
+    os.getenv("OKX_PASSPHRASE"), flag="0"
+)
+
+def verify_tv_signature(data, secret):
+    """验证TradingView的Webhook签名"""
+    sig = request.headers.get('X-TV-Signature', '')
+    expected = hmac.new(secret.encode(), data, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(sig, expected)
+
 @app.route('/webhook', methods=['POST'])
 def webhook():
+    raw = request.get_data()
+    if not verify_tv_signature(raw, os.getenv("TV_SECRET")):
+        return 'Unauthorized', 401
+
     data = request.json
-    side = data['side']  # 'buy' or 'sell'
-    # 执行OKX下单逻辑
-    execute_okx_order(side)
-    return 'OK'
-app.run(host='0.0.0.0', port=5000)
-# 使用ngrok/cpolar将localhost暴露到公网` },
+    side = data.get('side', 'buy')
+    amount = float(data.get('amount', 0.001))
+
+    try:
+        result = trader.place_order(
+            instId="BTC-USDT", tdMode="cash",
+            side=side, ordType="market", sz=str(amount)
+        )
+        print(f"[{time.strftime('%H:%M:%S')}] {side.upper()} "
+              f"{amount}BTC 下单成功: {result}")
+        return jsonify({"status":"ok","side":side,"amount":amount})
+    except Exception as e:
+        print(f"下单失败: {e}")
+        return jsonify({"status":"error","msg":str(e)}), 500
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+
+# 部署命令：
+# 1. pip install flask python-okx python-dotenv gunicorn
+# 2. 设置环境变量: OKX_KEY, OKX_SECRET, OKX_PASSPHRASE, TV_SECRET
+# 3. 启动: gunicorn -w 2 -b 0.0.0.0:5000 server:app
+# 4. 使用Cloudflare Tunnel/cpolar/ngrok 暴露端口
+# 5. TradingView Alert Webhook填 https://your-domain.com/webhook`, check:['搭建Flask服务并本地测试','配置TradingView Webhook URL','发送测试信号验证整条链路','部署到服务器24/7运行'] },
     ];
     document.getElementById('okxGuide').innerHTML = steps.map(s => `
         <div class="okx-step" data-num="${s.num}">
             <h4>${s.title}</h4>
-            <p>${s.desc}${s.code ? '' : ''}</p>
+            <p>${s.desc}</p>
             ${s.code ? `<div class="okx-code">${s.code.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>` : ''}
+            ${s.check ? `<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;">${s.check.map((c,ci) => `<span class="okx-check-item" onclick="this.classList.toggle('done')" style="padding:3px 10px;border-radius:12px;border:1px solid var(--border);font-size:0.75rem;cursor:pointer;transition:0.2s;color:var(--text-secondary);">☐ ${c}</span>`).join('')}</div>` : ''}
         </div>
     `).join('');
 }
 
 // === BOOKS ===
+const bookData = [
+    { id:'b1', title:'《区块链：从数字货币到信用社会》', author:'长铗 / 韩锋', desc:'国内最系统的区块链科普读物，从比特币原理到智能合约全面覆盖。适合零基础入门。', level:'beginner', stars:'★★★★☆', time:'约15小时', topics:['区块链','科普'], keyPoint:'理解区块链不是万能药，而是特定场景下的"信任机器"。', whoFor:'零基础入门者、对技术原理感兴趣的非技术人员。' },
+    { id:'b2', title:'《Cryptoassets》', author:'Chris Burniske & Jack Tatar', desc:'加密资产投资的经典入门书，涵盖估值框架（MV=PQ方程）、资产配置和风险管理。英文阅读首选。', level:'beginner', stars:'★★★★★', time:'约20小时', topics:['投资','估值'], keyPoint:'用传统金融估值框架（货币数量论）评估加密资产的内在价值。', whoFor:'想建立加密资产估值体系的投资者。' },
+    { id:'b3', title:'《日本蜡烛图技术》', author:'史蒂夫·尼森', desc:'K线图分析的圣经。从单根K线到组合形态（启明星、吞没、孕线等），交易者必读第一本书。', level:'beginner', stars:'★★★★★', time:'约12小时', topics:['技术分析','K线'], keyPoint:'K线不只是价格的图形，更是市场心理的可视化表达。', whoFor:'所有交易者。无论什么级别，都该完整读一遍。' },
+    { id:'b4', title:'《技术分析实战指南》', author:'约翰·墨菲', desc:'技术分析领域最权威的教科书，全面覆盖图表、指标、周期理论。被CFA协会指定为教材。', level:'intermediate', stars:'★★★★★', time:'约30小时', topics:['技术分析','综合'], keyPoint:'技术分析是概率游戏，不是确定性预测。', whoFor:'想系统学习技术分析框架的交易者。' },
+    { id:'b5', title:'《海龟交易法则》', author:'柯蒂斯·费思', desc:'揭秘传奇的海龟交易系统。核心是趋势跟踪+资金管理+纪律执行。强烈推荐反复阅读！', level:'intermediate', stars:'★★★★★', time:'约8小时', topics:['交易系统','资金管理'], keyPoint:'交易不是预测未来，而是当趋势到来时你在场。', whoFor:'任何阶段交易者。这本书关于交易哲学而非技术。' },
+    { id:'b6', title:'《量化交易：如何建立自己的算法交易事业》', author:'欧内斯特·陈', desc:'从理论到实践的量化交易入门手册，涵盖回测、执行、风险管理。作者是前高盛量化交易员。', level:'intermediate', stars:'★★★★☆', time:'约18小时', topics:['量化','回测'], keyPoint:'量化交易的本质是在优势概率上反复下注，不是预测准确率。', whoFor:'从手动交易转向量化交易的转型者。' },
+    { id:'b7', title:'《Python金融大数据分析》', author:'伊夫·希尔皮斯科', desc:'用Python处理金融数据的实战指南，pandas/numpy/可视化全覆盖。随书代码可直接运行。', level:'intermediate', stars:'★★★★☆', time:'约25小时', topics:['Python','数据处理'], keyPoint:'在金融分析中，数据清洗比模型选择更重要。', whoFor:'有交易经验但缺编程能力的人。' },
+    { id:'b8', title:'《Algorithmic Trading & DMA》', author:'Barry Johnson', desc:'算法交易的全景式教科书，涵盖市场微观结构、订单执行算法（TWAP/VWAP/IS）。', level:'intermediate', stars:'★★★★☆', time:'约30小时', topics:['算法交易','微观结构'], keyPoint:'执行算法比交易信号更重要——滑点可以吃掉所有利润。', whoFor:'高频和机构级交易策略开发者。' },
+    { id:'b9', title:'《Advances in Financial Machine Learning》', author:'Marcos Lopez de Prado', desc:'金融机器学习的权威著作。标签方法、特征重要性、回测过拟合检测。量化进阶必读。', level:'advanced', stars:'★★★★★', time:'约40小时', topics:['ML','量化'], keyPoint:'金融数据不是IID的——经典ML方法直接套用会严重过拟合。', whoFor:'想用ML做量化研究的进阶交易者。' },
+    { id:'b10', title:'《Machine Learning for Asset Managers》', author:'Marcos Lopez de Prado', desc:'资产管理的ML应用，投资组合构建、风险因子分析。学术+实践结合的精品。', level:'advanced', stars:'★★★★☆', time:'约20小时', topics:['ML','资产管理'], keyPoint:'ML在金融中的最大价值不是预测，而是风险分解和因子识别。', whoFor:'量化基金管理者和学术研究者。' },
+    { id:'b11', title:'《Option Volatility & Pricing》', author:'Sheldon Natenberg', desc:'期权波动率定价的经典。深入理解期权希腊字母和波动率交易。加密期权市场日益成熟。', level:'advanced', stars:'★★★★★', time:'约35小时', topics:['期权','波动率'], keyPoint:'期权交易的不是方向，而是波动率。', whoFor:'加密期权交易者（Deribit/OKX期权）。' },
+    { id:'b12', title:'《黑天鹅》', author:'纳西姆·塔勒布', desc:'理解极端事件和尾部风险。交易员的世界观重塑之书——市场远比你以为得更不确定。', level:'advanced', stars:'★★★★★', time:'约20小时', topics:['风险管理','哲学'], keyPoint:'99%的交易者低估了极端事件的发生概率和破坏力。', whoFor:'所有交易者。这本书改变的是思维方式，不是交易技术。' },
+    { id:'b13', title:'《反脆弱》', author:'纳西姆·塔勒布', desc:'从不确定性中获益的哲学。构建"越波动越受益"的交易系统。黑天鹅的姊妹篇。', level:'advanced', stars:'★★★★★', time:'约25小时', topics:['风险管理','哲学'], keyPoint:'与其预测风暴，不如建造方舟。', whoFor:'想建立长期稳定交易系统的交易者。' },
+    { id:'b14', title:'《股票大作手回忆录》', author:'埃德温·勒菲弗', desc:'Jesse Livermore的传奇交易生涯。不是技术手册，而是交易心态与市场理解的永恒经典。', level:'beginner', stars:'★★★★★', time:'约10小时', topics:['交易心理','经典'], keyPoint:'市场没有新鲜事——贪婪和恐惧永远不会变。', whoFor:'所有人。每读一遍都会有新感悟。' },
+    { id:'b15', title:'《通向财务自由之路》', author:'范·K·撒普', desc:'交易系统设计的圣经。重点在资金管理、头寸规模和心理建设，而非预测。', level:'intermediate', stars:'★★★★★', time:'约18小时', topics:['交易系统','资金管理'], keyPoint:'交易成功=策略×资金管理×心理，三者缺一不可。', whoFor:'想建立完整交易系统的进阶交易者。' },
+];
+
+function renderBookFilters() {
+    const levels = [['all','全部'],['beginner','入门'],['intermediate','进阶'],['advanced','高级']];
+    const topics = [...new Set(bookData.flatMap(b=>b.topics))];
+    document.getElementById('bookFilters').innerHTML = `
+        <span style="font-size:0.8rem;color:var(--text-secondary);white-space:nowrap;">筛选：</span>
+        ${levels.map(([l,n])=>`<button class="book-filter-btn active" data-filter="level" data-val="${l}">${n}</button>`).join('')}
+        <span style="font-size:0.8rem;color:var(--text-secondary);margin-left:0.5rem;white-space:nowrap;">主题：</span>
+        <button class="book-filter-btn active" data-filter="topic" data-val="all">全部</button>
+        ${topics.map(t=>`<button class="book-filter-btn" data-filter="topic" data-val="${t}">${t}</button>`).join('')}
+    `;
+    document.querySelectorAll('.book-filter-btn').forEach(btn => {
+        btn.addEventListener('click', function(){
+            const filter = this.dataset.filter;
+            const val = this.dataset.val;
+            document.querySelectorAll(`.book-filter-btn[data-filter="${filter}"]`).forEach(b=>b.classList.remove('active'));
+            this.classList.add('active');
+            filterBooks();
+        });
+    });
+}
+
+function filterBooks() {
+    const activeLevel = document.querySelector('.book-filter-btn[data-filter="level"].active')?.dataset.val || 'all';
+    const activeTopic = document.querySelector('.book-filter-btn[data-filter="topic"].active')?.dataset.val || 'all';
+    document.querySelectorAll('.book-card').forEach(card => {
+        const level = card.dataset.level;
+        const topics = card.dataset.topics.split(',');
+        const levelMatch = activeLevel === 'all' || level === activeLevel;
+        const topicMatch = activeTopic === 'all' || topics.includes(activeTopic);
+        card.style.display = levelMatch && topicMatch ? '' : 'none';
+    });
+}
+
 function renderBooks() {
-    const books = [
-        { level:'beginner', levelText:'入门', title:'《区块链：从数字货币到信用社会》', author:'长铗 / 韩锋', desc:'国内最系统的区块链科普读物，从比特币原理到智能合约全面覆盖。适合零基础入门。' },
-        { level:'beginner', levelText:'入门', title:'《Cryptoassets》', author:'Chris Burniske & Jack Tatar', desc:'加密资产投资的经典入门书，涵盖估值框架、资产配置和风险管理。英文阅读首选。' },
-        { level:'beginner', levelText:'入门', title:'《日本蜡烛图技术》', author:'史蒂夫·尼森', desc:'K线图分析的圣经。从单根K线到组合形态，交易者必读。' },
-        { level:'intermediate', levelText:'进阶', title:'《技术分析实战指南》', author:'约翰·墨菲', desc:'技术分析领域最权威的教科书，全面覆盖图表、指标、周期理论。' },
-        { level:'intermediate', levelText:'进阶', title:'《海龟交易法则》', author:'柯蒂斯·费思', desc:'揭秘传奇的海龟交易系统。核心是趋势跟踪+资金管理+纪律执行。强烈推荐！' },
-        { level:'intermediate', levelText:'进阶', title:'《量化交易：如何建立自己的算法交易事业》', author:'欧内斯特·陈', desc:'从理论到实践的量化交易入门手册，涵盖回测、执行、风险管理。' },
-        { level:'intermediate', levelText:'进阶', title:'《Python金融大数据分析》', author:'伊夫·希尔皮斯科', desc:'用Python处理金融数据的实战指南，pandas/numpy/可视化全覆盖。' },
-        { level:'intermediate', levelText:'进阶', title:'《Algorithmic Trading & DMA》', author:'Barry Johnson', desc:'算法交易的全景式教科书，涵盖市场微观结构、订单执行算法。' },
-        { level:'advanced', levelText:'高级', title:'《Advances in Financial Machine Learning》', author:'Marcos Lopez de Prado', desc:'金融机器学习的权威著作。标签方法、特征重要性、回测过拟合检测。量化进阶必读。' },
-        { level:'advanced', levelText:'高级', title:'《Machine Learning for Asset Managers》', author:'Marcos Lopez de Prado', desc:'资产管理的ML应用，投资组合构建、风险因子分析。学术+实践结合。' },
-        { level:'advanced', levelText:'高级', title:'《Option Volatility & Pricing》', author:'Sheldon Natenberg', desc:'期权波动率定价的经典。深入理解期权希腊字母和波动率交易。' },
-        { level:'advanced', levelText:'高级', title:'《黑天鹅》', author:'纳西姆·塔勒布', desc:'理解极端事件和尾部风险。交易员的世界观重塑之书。' },
-        { level:'advanced', levelText:'高级', title:'《反脆弱》', author:'纳西姆·塔勒布', desc:'从不确定性中获益的哲学。构建抗脆弱交易系统的方法论。' },
-        { level:'beginner', levelText:'入门', title:'《股票大作手回忆录》', author:'埃德温·勒菲弗', desc:'Jesse Livermore的传奇交易生涯。不是技术手册，而是交易心态与市场理解的经典。' },
-        { level:'intermediate', levelText:'进阶', title:'《通向财务自由之路》', author:'范·K·撒普', desc:'交易系统设计的圣经。重点在资金管理、头寸规模和心理建设。' },
-    ];
-    document.getElementById('booksGrid').innerHTML = books.map(b => `
-        <div class="book-card">
-            <span class="book-level ${b.level}">${b.levelText}</span>
+    renderBookFilters();
+    document.getElementById('booksGrid').innerHTML = bookData.map((b,i) => `
+        <div class="book-card" data-level="${b.level}" data-topics="${b.topics.join(',')}" onclick="showBookDetail(${i})">
+            <span class="book-read-badge ${getBookReadStatus(b.id)}">${getBookReadLabel(b.id)}</span>
+            <span class="book-level ${b.level}">${b.level==='beginner'?'入门':b.level==='intermediate'?'进阶':'高级'}</span>
+            <div class="book-stars">${b.stars}</div>
             <div class="book-title">${b.title}</div>
             <div class="book-author">${b.author}</div>
             <div class="book-desc">${b.desc}</div>
+            <div class="book-meta">
+                <span>⏱ ${b.time}</span>
+                ${b.topics.map(t=>`<span style="background:#f3f4f6;padding:1px 8px;border-radius:4px;">${t}</span>`).join('')}
+            </div>
         </div>
     `).join('');
 }
 
-// === ROADMAP ===
-function renderRoadmap() {
-    const phases = [
-        { title:'🌱 萌芽期（第1-2周）', items:['注册OKX/KYC','阅读比特币白皮书','学习区块链基础','安装TradingView','阅读《日本蜡烛图技术》','了解现货/合约区别'] },
-        { title:'📗 成长期（第3-6周）', items:['K线形态识别','技术指标学习','TradingView熟练使用','Pine Script基础','模拟交易练习','阅读《海龟交易法则》'] },
-        { title:'📊 探索期（第7-12周）', items:['Pine Script编写策略','回测10+策略','了解不同策略类型','LLM辅助分析','记录交易日志','阅读《量化交易》'] },
-        { title:'💻 编码期（第13-18周）', items:['Python环境搭建','OKX API接入','WebSocket行情','实现基础下单','部署模拟策略','阅读《Python金融大数据分析》'] },
-        { title:'🤖 AI期（第19-24周）', items:['多LLM模型对比','AI辅助策略生成','搭建TradingView→Bot管道','自动化预警系统','实盘小资金测试','阅读ML金融书籍'] },
-        { title:'🚀 实战期（第25周+）', items:['多策略组合管理','风控体系建立','实盘资金管理','持续监控优化','多交易所分散','持续学习迭代'] },
-    ];
-    document.getElementById('roadmapContent').innerHTML = phases.map((p,i) => `
-        <div class="rm-phase">
-            <h3>${p.title}</h3>
-            <div class="rm-items">
-                ${p.items.map(item => `<div class="rm-item"><span class="rm-check">☐</span> ${item}</div>`).join('')}
+function showBookDetail(i) {
+    const b = bookData[i];
+    const status = getBookReadStatus(b.id);
+    const overlay = document.createElement('div');
+    overlay.className = 'book-detail-overlay';
+    overlay.innerHTML = `
+        <div class="book-detail-modal">
+            <button class="close-btn" onclick="this.closest('.book-detail-overlay').remove()">✕</button>
+            <span class="book-level ${b.level}">${b.level==='beginner'?'入门':b.level==='intermediate'?'进阶':'高级'}</span>
+            <span style="margin-left:0.5rem;">${b.stars}</span>
+            <h3>${b.title}</h3>
+            <p style="color:var(--text-secondary);font-size:0.85rem;">${b.author}</p>
+            <p style="margin:0.5rem 0;font-size:0.85rem;">${b.desc}</p>
+            <div class="bd-section"><div class="bd-label">🎯 适合人群</div><p>${b.whoFor}</p></div>
+            <div class="bd-section"><div class="bd-label">💡 核心收获</div><p>${b.keyPoint}</p></div>
+            <div class="bd-section"><div class="bd-label">⏱ 阅读时长</div><p>${b.time}</p></div>
+            <div class="bd-section">
+                <div class="bd-label">📋 阅读状态</div>
+                <div class="book-progress-row">
+                    <select onchange="setBookStatus('${b.id}', this.value); updateBookBadges();">
+                        ${[['none','未开始'],['want','想读'],['reading','在读'],['read','已读']].map(([v,l])=>{
+                            return `<option value="${v}" ${status===v?'selected':''}>${l}</option>`;
+                        }).join('')}
+                    </select>
+                </div>
             </div>
         </div>
-    `).join('');
+    `;
+    overlay.addEventListener('click', function(e){ if(e.target===this) this.remove(); });
+    document.body.appendChild(overlay);
+}
+
+function getBookReadStatus(id) {
+    try { return JSON.parse(localStorage.getItem('book-read-status')||'{}')[id] || 'none'; } catch(e) { return 'none'; }
+}
+function getBookReadLabel(id) {
+    const s = getBookReadStatus(id);
+    if (s==='read') return '已读';
+    if (s==='reading') return '在读';
+    if (s==='want') return '想读';
+    return '';
+}
+function setBookStatus(id, status) {
+    const state = JSON.parse(localStorage.getItem('book-read-status') || '{}');
+    state[id] = status;
+    localStorage.setItem('book-read-status', JSON.stringify(state));
+}
+function updateBookBadges() {
+    document.querySelectorAll('.book-card').forEach(card => {
+        const bid = bookData[parseInt(card.dataset.bid||'0')]?.id;
+        if (!bid) return;
+        const s = getBookReadStatus(bid);
+        const badge = card.querySelector('.book-read-badge');
+        badge.textContent = getBookReadLabel(bid);
+        badge.className = 'book-read-badge ' + (s === 'none' ? '' : s);
+    });
+}
+
+// === ROADMAP ===
+const rmLang = navigator.language.startsWith('zh') ? 'zh' : 'en';
+const roadmapStateKey = 'crypto-roadmap-done';
+function getRMDone() { try { return JSON.parse(localStorage.getItem(roadmapStateKey) || '{}'); } catch(e) { return {}; } }
+function setRMDone(d) { localStorage.setItem(roadmapStateKey, JSON.stringify(d)); }
+
+function renderRoadmap() {
+    const done = getRMDone();
+    const phases = [
+        {
+            title:'🌱 萌芽期（第1-2周）', icon:'🌱',
+            detail:'目标：建立加密世界的基本认知框架，了解"这是什么"和"为什么重要"。',
+            items:[
+                { id:'rm1', text:'注册OKX/KYC', detail:'注册完成KYC实名认证，熟悉交易所界面。建议同时注册币安和OKX，对比体验。' },
+                { id:'rm2', text:'阅读比特币白皮书', detail:'9页PDF，1小时读完。核心理解：去中心化、P2P电子现金、工作量证明、双重支付问题。不需要懂所有技术细节。' },
+                { id:'rm3', text:'学习区块链基础', detail:'理解区块+链的结构、哈希函数、Merkle树、共识机制（PoW/PoS）。推荐看3Blue1Brown的比特币原理动画。' },
+                { id:'rm4', text:'安装TradingView并注册', detail:'安装App和注册网页版。花30分钟自由探索界面：切换交易对、时间框架、试试画线工具。免费版完全够用。' },
+                { id:'rm5', text:'阅读《日本蜡烛图技术》前3章', detail:'十字星、锤子线、吞没形态。不需要一次读懂所有，先知道有这些形态，以后遇到再查。' },
+                { id:'rm6', text:'了解现货/合约/期权区别', detail:'现货=持有真实资产，合约=杠杆交易，期权=买卖权利。理解每种产品的风险和收益特征。只看别交易！' },
+            ],
+            tip:'别急着交易！前两周只学习不操作。理解市场结构比赚第一笔钱重要100倍。'
+        },
+        {
+            title:'📗 成长期（第3-6周）', icon:'📗',
+            detail:'目标：掌握技术分析基础工具，能独立判断价格趋势和关键价位。',
+            items:[
+                { id:'rm7', text:'K线形态识别训练', detail:'每天观察10张BTC日线图，标注看到的K线形态。用TradingView的"Replay"功能回看历史走势，练习识别。' },
+                { id:'rm8', text:'技术指标系统学习', detail:'按顺序学：均线（MA/EMA）→ MACD → RSI → 布林带 → 成交量。每个指标弄懂3个问题：它算什么？怎么看？什么情况下最有效？' },
+                { id:'rm9', text:'TradingView熟练使用', detail:'会添加/删除指标、切换时间框架、画支撑阻力线、斐波那契回撤、设置价格预警。熟练度标准：5秒内完成任意操作。' },
+                { id:'rm10', text:'Pine Script基础', detail:'学会声明版本、创建指标、调用内置函数（ta.ema、ta.crossover）、plot()绘制。在左侧教程中找到Pine Script章节的完整代码示例。' },
+                { id:'rm11', text:'模拟交易练习', detail:'在OKX模拟盘用假资金交易2-4周。记录每笔交易的盈亏和反思。目标不是赚钱，而是验证你的分析是否正确。' },
+                { id:'rm12', text:'阅读《海龟交易法则》', detail:'重点章节：第5章"交易系统"和第8章"风险与资金管理"。理解趋势跟踪的核心理念：截断亏损，让利润奔跑。' },
+            ],
+            tip:'模拟盘的最低要求：交易≥30笔，胜率≥50%，总盈亏为正。达不到继续练，不要急于实盘。'
+        },
+        {
+            title:'📊 探索期（第7-12周）', icon:'📊',
+            detail:'目标：接触量化思维，了解不同策略类型，建立交易日志习惯。',
+            items:[
+                { id:'rm13', text:'Pine Script编写第一个策略', detail:'完成左侧教程中的EMA交叉策略代码。理解每条语句的含义。修改参数（EMA周期、时间框架）看回测结果如何变化。' },
+                { id:'rm14', text:'回测10+不同策略', detail:'在TradingView策略测试器中回测：均线交叉、MACD信号、RSI超买超卖、布林带突破、唐奇安通道等。对比胜率、盈亏比、最大回撤。' },
+                { id:'rm15', text:'了解策略分类', detail:'回顾我们btc-auto-trading-strategies仓库中的7大类策略。理解趋势跟踪/均值回归/动量/套利/ML的核心思路差异。' },
+                { id:'rm16', text:'LLM辅助分析练习', detail:'每天用DeepSeek-V3分析BTC当日走势。学习写好的Prompt：给出当前指标状态，让AI给出分析，然后你评判AI的分析对不对。' },
+                { id:'rm17', text:'建立交易日志', detail:'用Excel/Notion记录每笔交易：日期、交易对、方向、入场理由、止损/止盈、结果、反思。每周复盘一次。' },
+                { id:'rm18', text:'阅读《量化交易》（陈博士）', detail:'重点章节：第2章"回测"和第6章"执行系统"。理解回测陷阱和实盘部署的关键问题。' },
+            ],
+            tip:'这个阶段的关键是"大量尝试+少量投入"——广度优先，找到适合自己的策略类型。'
+        },
+        {
+            title:'💻 编码期（第13-18周）', icon:'💻',
+            detail:'目标：从"看图和点击"过渡到"写代码和自动化"。搭建个人交易基础设施。',
+            items:[
+                { id:'rm19', text:'Python环境搭建', detail:'安装Python 3.10+、VS Code、Git。创建虚拟环境，安装pandas/numpy/ccxt/python-okx。参考左侧OKX指南第2步的完整命令。' },
+                { id:'rm20', text:'OKX API接入', detail:'创建API Key→写第一个Python脚本获取BTC价格→获取账户余额→在模拟盘下单。参考左侧OKX指南第4-5步的完整代码。' },
+                { id:'rm21', text:'WebSocket实时行情', detail:'运行左侧OKX指南第3步的WebSocket代码。理解subscribe/数据解析/重连机制。在此基础上加一个简单的规则（如价格突破某值打印提醒）。' },
+                { id:'rm22', text:'实现第一个自动下单程序', detail:'将TradingView信号用Webhook发送到你的Flask服务→Flask解析信号→OKX API下单。完整代码在左侧OKX指南第7步。' },
+                { id:'rm23', text:'部署模拟策略到云端', detail:'把策略部署到VPS/云服务器（阿里云99元/年即可）。用Docker打包或用screen后台运行。让它跑1-2周观察稳定性。' },
+                { id:'rm24', text:'阅读《Python金融大数据分析》', detail:'重点：第3章"数据可视化"和第5章"时间序列"。把书上的例子全部手敲一遍。' },
+            ],
+            tip:'编码期最容易放弃。每天保证至少1小时编程时间。遇到报错先问AI（用DeepSeek-V3），99%的问题它都能解决。'
+        },
+        {
+            title:'🤖 AI期（第19-24周）', icon:'🤖',
+            detail:'目标：将LLM深度整合到交易流程中，提升分析效率和策略质量。',
+            items:[
+                { id:'rm25', text:'多LLM模型系统对比', detail:'用同一组Prompt分别发给GPT-4o、Claude、DeepSeek-V3、Qwen-Max等，比较分析质量。建立自己的"哪个模型擅长什么"的判断。' },
+                { id:'rm26', text:'AI辅助策略生成', detail:'用LLM生成5个不同的Pine Script策略→回测比较→选择最优2个→在模拟盘验证。LLM出代码，你来评判和优化。' },
+                { id:'rm27', text:'搭建TradingView→Bot自动管道', detail:'完善Webhook链路：TradingView alert → Flask接收 → 信号验证（防重复/过滤无效信号）→ OKX下单 → 通知推送（钉钉/微信/Telegram）。' },
+                { id:'rm28', text:'自动化预警系统', detail:'结合多个数据源：TradingView技术指标、CoinGecko价格、Fear&Greed指数、交易所资金费率。阈值触发后推送到手机。' },
+                { id:'rm29', text:'实盘小资金测试（≤1000 USDT）', detail:'选择你在模拟盘表现最好的1-2个策略，用1000 USDT以内的资金实盘。仓位控制在1-2%以内。目的是验证策略在真实环境下的表现。' },
+                { id:'rm30', text:'阅读《Advances in Financial Machine Learning》', detail:'从第2章"标签"开始，不要从第1章开始。重点理解三重屏障法和元标签（Meta-Labeling）的概念。' },
+            ],
+            tip:'AI是工具不是替代品。用AI提升你的效率，但策略决策永远由你来负责。永远不要让AI直接下单！'
+        },
+        {
+            title:'🚀 实战期（第25周+）', icon:'🚀',
+            detail:'目标：建立可持续的、稳健的个人交易体系，从"玩家"变成"职业交易者"。',
+            items:[
+                { id:'rm31', text:'多策略组合管理', detail:'不是All In一个策略，而是3-5个低相关性策略组合运行。例如：趋势跟踪(50%)+均值回归(30%)+波动率套利(20%)。定期做相关性分析。' },
+                { id:'rm32', text:'风控体系建立', detail:'设定硬性规则并严格执行：单日最大亏损=总资金×5%，单月最大回撤=总资金×15%。触发阈值立即停止所有策略，反思原因后再重启。' },
+                { id:'rm33', text:'实盘资金管理', detail:'按照凯利半仓公式分配仓位。初始资金≤可承受亏损的20%。盈利后逐步增加本金，但永远不要追加超过初始本金2倍的资金。' },
+                { id:'rm34', text:'持续监控与迭代', detail:'建立每日checklist：检查策略运行状态→查看盈亏→查阅风控指标→检查系统日志→记录异常事件。每周做策略性能回顾。' },
+                { id:'rm35', text:'多交易所分散部署', detail:'不要把所有资金放在一个交易所（FTX教训）。策略部署在2-3个头部交易所（OKX/Binance/Bybit），降低单点风险。' },
+                { id:'rm36', text:'持续学习与社区参与', detail:'每周至少读1篇深度研报，每月至少读1本新书。加入高质量交易社区（Discord/Kaito），但保持独立判断。' },
+            ],
+            tip:'交易是一场马拉松。第25周不是终点，是新起点。持续学习+严格执行+风险控制=长期生存。'
+        }
+    ];
+
+    document.getElementById('roadmapContent').innerHTML = phases.map((p, pi) => {
+        const pDone = p.items.filter(i => done[i.id]);
+        const total = p.items.length;
+        return `<div class="rm-phase">
+            <div class="rm-phase-header" onclick="this.parentElement.querySelector('.rm-items').style.display=this.parentElement.querySelector('.rm-items').style.display==='none'?'':'none'">
+                <h3>${p.icon} ${p.title}</h3>
+                <span class="rm-progress">${pDone.length}/${total} 完成</span>
+            </div>
+            <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.5rem;">${p.detail}</p>
+            <div class="rm-items">
+                ${p.items.map(item => `
+                    <div class="rm-item${done[item.id]?' done':''}" onclick="toggleRMTask('${item.id}', this)">
+                        <div class="rm-checkbox">${done[item.id]?'✓':''}</div>
+                        <span class="rm-text">${item.text}</span>
+                    </div>
+                `).join('')}
+            </div>
+            <div class="rm-detail">
+                ${p.items.map(item => done[item.id] ? '' : `<div style="display:none;" class="rm-item-detail" data-id="${item.id}"><h5>📌 ${item.text}</h5><p>${item.detail}</p></div>`).join('')}
+                <div class="rm-tip">💡 ${p.tip}</div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function toggleRMTask(id, el) {
+    const done = getRMDone();
+    if (done[id]) { delete done[id]; el.classList.remove('done'); el.querySelector('.rm-checkbox').textContent = ''; }
+    else { done[id] = true; el.classList.add('done'); el.querySelector('.rm-checkbox').textContent = '✓'; }
+    setRMDone(done);
+    const phase = el.closest('.rm-phase');
+    const total = phase.querySelectorAll('.rm-item').length;
+    const pDone = phase.querySelectorAll('.rm-item.done').length;
+    phase.querySelector('.rm-progress').textContent = `${pDone}/${total} 完成`;
 }
 
 // === INIT ===
@@ -750,6 +1329,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderKnowledgeTree();
     renderTVGuide();
     renderLLMComparison();
+    renderLLMDetailCards();
     renderOKXGuide();
     renderBooks();
     renderRoadmap();

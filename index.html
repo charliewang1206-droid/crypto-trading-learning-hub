@@ -51,13 +51,22 @@
         <!-- ===== TRADINGVIEW ===== -->
         <section id="tradingview" class="tab-content">
             <div class="tv-layout">
-                <div class="card tv-guide">
-                    <div class="card-header"><h2>📊 TradingView 从入门到精通</h2></div>
-                    <div class="tv-content" id="tvGuide"></div>
+                <div class="tv-left-panel">
+                    <div class="card"><div class="card-header"><h2>📊 TradingView 从入门到精通</h2></div>
+                        <div class="tv-content" id="tvGuide"></div>
+                    </div>
                 </div>
-                <div class="card tv-chart-card">
-                    <div class="card-header"><h2>BTC/USDT 实时图表</h2></div>
-                    <div id="tv_chart"></div>
+                <div class="tv-right-panel">
+                    <div class="card"><div class="card-header"><h2>🖐 互动练习场</h2></div>
+                        <div id="tvPracticePanel">
+                            <p style="color:var(--text-secondary);font-size:0.85rem;text-align:center;padding:2rem;">
+                                展开左侧教程章节，完成每章节的互动练习<br>操作正确自动打勾 ✅
+                            </p>
+                        </div>
+                    </div>
+                    <div class="card"><div class="card-header"><h2>BTC/USDT 实时图表</h2></div>
+                        <div id="tv_chart"></div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -72,6 +81,7 @@
                 <div class="card-header"><h2>📊 模型能力雷达图</h2></div>
                 <div class="chart-container"><canvas id="llmRadar"></canvas></div>
             </div>
+            <div id="llmDetailCards"></div>
         </section>
 
         <!-- ===== OKX ===== -->
@@ -83,7 +93,9 @@
 
         <!-- ===== BOOKS ===== -->
         <section id="books" class="tab-content">
-            <div class="card"><div class="card-header"><h2>📚 推荐书单（按难度分级）</h2></div>
+            <div class="card"><div class="card-header"><h2>📚 推荐书单（按难度分级）</h2>
+                <div class="book-filters" id="bookFilters"></div>
+            </div>
                 <div class="books-grid" id="booksGrid"></div>
             </div>
         </section>
