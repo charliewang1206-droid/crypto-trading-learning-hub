@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加密交易学习中心 | TradingView + LLM + OKX</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <header class="hero">
+        <div class="hero-content">
+            <h1>📚 Crypto Trading Learning Hub</h1>
+            <p>TradingView · LLM大模型 · OKX自动化交易 — 从零到实盘的全路径学习</p>
+            <div class="hero-stats">
+                <div class="hero-stat"><span class="hs-num">6</span><span class="hs-label">学习阶段</span></div>
+                <div class="hero-stat"><span class="hs-num">42</span><span class="hs-label">核心任务</span></div>
+                <div class="hero-stat"><span class="hs-num">15+</span><span class="hs-label">推荐书籍</span></div>
+                <div class="hero-stat"><span class="hs-num">8</span><span class="hs-label">大模型对比</span></div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <a href="#checklist" class="nav-link active" data-tab="checklist">✅ 学习打卡</a>
+        <a href="#background" class="nav-link" data-tab="background">📖 背景知识</a>
+        <a href="#tradingview" class="nav-link" data-tab="tradingview">📊 TradingView教程</a>
+        <a href="#llm" class="nav-link" data-tab="llm">🤖 大模型对比</a>
+        <a href="#okx" class="nav-link" data-tab="okx">💱 OKX下单</a>
+        <a href="#books" class="nav-link" data-tab="books">📚 推荐书单</a>
+        <a href="#roadmap" class="nav-link" data-tab="roadmap">🗺 学习路线图</a>
+    </nav>
+
+    <main>
+        <!-- ===== CHECKLIST ===== -->
+        <section id="checklist" class="tab-content active">
+            <div class="card">
+                <div class="card-header"><h2>✅ 学习历程打卡表</h2><span id="checklistProgress">进度: 0/42</span></div>
+                <div class="progress-bar"><div class="progress-fill" id="progressBar" style="width:0%"></div></div>
+                <div class="phase-container" id="checklistContainer"></div>
+            </div>
+        </section>
+
+        <!-- ===== BACKGROUND KNOWLEDGE ===== -->
+        <section id="background" class="tab-content">
+            <div class="card"><div class="card-header"><h2>📖 加密货币交易背景知识体系</h2></div>
+                <div class="knowledge-tree" id="knowledgeTree"></div>
+            </div>
+        </section>
+
+        <!-- ===== TRADINGVIEW ===== -->
+        <section id="tradingview" class="tab-content">
+            <div class="tv-layout">
+                <div class="card tv-guide">
+                    <div class="card-header"><h2>📊 TradingView 从入门到精通</h2></div>
+                    <div class="tv-content" id="tvGuide"></div>
+                </div>
+                <div class="card tv-chart-card">
+                    <div class="card-header"><h2>BTC/USDT 实时图表</h2></div>
+                    <div id="tv_chart"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== LLM COMPARISON ===== -->
+        <section id="llm" class="tab-content">
+            <div class="card">
+                <div class="card-header"><h2>🤖 大模型交易分析能力对比</h2></div>
+                <div class="table-container" id="llmComparison"></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2>📊 模型能力雷达图</h2></div>
+                <div class="chart-container"><canvas id="llmRadar"></canvas></div>
+            </div>
+        </section>
+
+        <!-- ===== OKX ===== -->
+        <section id="okx" class="tab-content">
+            <div class="card"><div class="card-header"><h2>💱 OKX API 自动化下单指南</h2></div>
+                <div class="okx-guide" id="okxGuide"></div>
+            </div>
+        </section>
+
+        <!-- ===== BOOKS ===== -->
+        <section id="books" class="tab-content">
+            <div class="card"><div class="card-header"><h2>📚 推荐书单（按难度分级）</h2></div>
+                <div class="books-grid" id="booksGrid"></div>
+            </div>
+        </section>
+
+        <!-- ===== ROADMAP ===== -->
+        <section id="roadmap" class="tab-content">
+            <div class="card"><div class="card-header"><h2>🗺 完整学习路线图</h2></div>
+                <div class="roadmap" id="roadmapContent"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>📜 <a href="https://github.com/charliewang1206-droid/crypto-trading-learning-hub">GitHub</a> | ⚠️ 仅供学习研究，不构成投资建议</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
